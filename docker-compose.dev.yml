@@ -1,0 +1,17 @@
+# Dev overrides — run with: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+# Only starts MySQL + Redis. You run the app locally with `pnpm dev`.
+
+services:
+  api:
+    profiles: ["disabled"]
+
+  web:
+    profiles: ["disabled"]
+
+  db:
+    ports:
+      - "3306:3306"
+
+  redis:
+    ports:
+      - "6379:6379"

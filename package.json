@@ -1,0 +1,27 @@
+{
+  "name": "kickstart",
+  "private": true,
+  "scripts": {
+    "bootstrap": "bash scripts/setup.sh",
+    "nuke": "bash scripts/nuke.sh",
+    "reset": "bash scripts/nuke.sh && bash scripts/setup.sh",
+    "dev": "pnpm --parallel -r run dev",
+    "build": "pnpm -r run build",
+    "db:migrate": "pnpm --filter @kickstart/api run db:migrate",
+    "db:seed": "pnpm --filter @kickstart/api run db:seed",
+    "db:studio": "pnpm --filter @kickstart/api run db:studio",
+    "lint": "pnpm -r run lint"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "msgpackr-extract"
+    ]
+  }
+}

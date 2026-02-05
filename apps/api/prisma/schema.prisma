@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Auth ─────────────────────────────────────────────
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  role         Role     @default(user)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  items    Item[]    // Example relation — delete when you add your own models
+  aiChats  AiChat[]  // AI conversation history
+
+  @@map("users")
+}
+
+enum Role {
+  admin
+  user
+}
+
+// ── Example Model (replace with your own) ────────────
+
+model Item {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?  @db.Text
+  status      String   @default("active")
+  userId      Int      @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("items")
+}
+
+// ── System Settings (API keys, config) ───────────────
+
+model Setting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String   @db.Text  // Encrypted for sensitive values
+  encrypted Boolean  @default(false)
+  group     String   @default("general") // general, ai, email, etc.
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+// ── AI ───────────────────────────────────────────────
+
+model AiChat {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  provider  String   // openai, anthropic
+  model     String   // gpt-4o, claude-sonnet-4-5, etc.
+  messages  Json     // Full conversation: [{ role, content }]
+  title     String?  // Auto-generated from first message
+  tokens    Int      @default(0) // Total tokens used
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ai_chats")
+}
